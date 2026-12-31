@@ -1,126 +1,235 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kalori & Öğün Takip</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-light: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-dark: #059669;
-      --danger: #ef4444;
-      --border: #334155;
-      --blue: #3b82f6;
-      --amber: #f59e0b;
-      --pink: #ec4899;
-      --cyan: #06b6d4;
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body {
-      margin: 0; padding: 0;
-      background: var(--bg); color: var(--text);
-      padding-bottom: 90px;
-    }
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    .header-actions { display: flex; gap: 8px; }
-    .icon-btn {
-      background: var(--card); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 11px; font-size: 13px; cursor: pointer; font-weight: 600;
-    }
-    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
-    .date-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 8px 12px; margin-bottom: 14px;
-    }
-    .date-bar button {
-      background: var(--card-light); color: var(--text);
-      border: none; border-radius: 8px; padding: 6px 12px; font-size: 16px; cursor: pointer;
-    }
-    .date-bar input[type="date"] {
-      background: transparent; color: var(--text);
-      border: none; font-size: 15px; font-weight: 600; text-align: center;
-    }
-    .summary-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px; margin-bottom: 12px;
-    }
-    .kcal-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-    .kcal-big { font-size: 28px; font-weight: 800; color: var(--accent); }
-    .kcal-goal { font-size: 13px; color: var(--muted); }
-    .progress-bg {
-      width: 100%; height: 10px; background: var(--bg);
-      border-radius: 99px; overflow: hidden; margin-bottom: 14px;
-    }
-    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
-    .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .macro-box {
-      background: var(--bg); border-radius: 10px; padding: 8px; text-align: center;
-    }
-    .macro-box .val { font-size: 15px; font-weight: 700; display: block; }
-    .macro-box .lbl { font-size: 11px; color: var(--muted); }
-    .water-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 10px 14px; margin-bottom: 16px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .water-info { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
-    .water-val { color: var(--cyan); font-weight: 800; }
-    .water-btns { display: flex; gap: 6px; }
-    .water-btns button {
-      background: var(--card-light); color: var(--text); border: none;
-      border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-    .water-btns button.add { background: rgba(6, 182, 212, 0.2); color: var(--cyan); border: 1px solid rgba(6,182,212,0.4); }
-    .meal-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; margin-bottom: 12px; overflow: hidden;
-    }
-    .meal-header {
-      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid rgba(51,65,85,0.5);
-    }
-    .meal-title { font-size: 15px; font-weight: 700; }
-    .meal-kcal { font-size: 13px; color: var(--accent); font-weight: 600; margin-left: 6px; }
-    .meal-actions button {
-      background: var(--card-light); color: var(--text); border: none;
-      border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 600;
-      margin-left: 4px; cursor: pointer;
-    }
-    .meal-actions button.cam-btn { background: var(--accent-dark); }
-    .meal-items { padding: 4px 14px; }
-    .food-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid rgba(51,65,85,0.35);
-      cursor: pointer;
-    }
-    .food-item:last-child { border-bottom: none; }
-    .food-info .name { font-size: 14px; font-weight: 600; }
-    .food-info .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .food-right { display: flex; align-items: center; gap: 6px; }
-    .food-kcal { font-size: 14px; font-weight: 700; margin-right: 4px; }
-    .mini-btn {
-      background: transparent; color: var(--muted); border: none;
-      font-size: 16px; cursor: pointer; padding: 4px;
-    }
-    .del-btn {
-      background: transparent; color: var(--danger); border: none;
-      font-size: 16px; cursor: pointer; padding: 4px;
-    }
-    .empty-msg { font-size: 12px; color: var(--muted); padding: 10px 0; font-style: italic; }
-    .modal-backdrop {
-      
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kalori Takip</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--cl:#334155;--tx:#f8fafc;--mt:#94a3b8;--ac:#10b981;--ad:#059669;--dg:#ef4444;--bd:#334155;--bl:#3b82f6;--am:#f59e0b;--pk:#ec4899;--cy:#06b6d4}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);padding-bottom:80px}
+header{position:sticky;top:0;z-index:20;background:#0f172ae6;backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:17px}
+.ib{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.ct{max-width:600px;margin:0 auto;padding:12px}
+.bar{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:7px 10px;margin-bottom:12px}
+.bar button{background:var(--cl);color:var(--tx);border:0;border-radius:8px;padding:5px 12px;font-size:16px}
+.bar input{background:0;color:var(--tx);border:0;font-size:15px;font-weight:600;text-align:center}
+.sum,.mc,.wt{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+.kr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.kb{font-size:26px;font-weight:800;color:var(--ac)}.kg{font-size:12px;color:var(--mt)}
+.pb{height:9px;background:var(--bg);border-radius:9px;overflow:hidden;margin-bottom:10px}
+.pf{height:100%;background:var(--ac);width:0%;transition:.3s}
+.ms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mb{background:var(--bg);border-radius:10px;padding:7px;text-align:center}
+.mb b{display:block;font-size:14px}.mb span{font-size:11px;color:var(--mt)}
+.wt{display:flex;justify-content:space-between;align-items:center;padding:9px 12px}
+.wt button{background:var(--cl);color:var(--tx);border:0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;margin-left:4px}
+.wt .add{background:#06b6d433;color:var(--cy);border:1px solid #06b6d466}
+.mc{padding:0;overflow:hidden}
+.mh{padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #33415580}
+.mti{font-size:14px;font-weight:700}.mk{font-size:12px;color:var(--ac);font-weight:600;margin-left:4px}
+.ma button{background:var(--cl);color:var(--tx);border:0;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:600;margin-left:3px}
+.ma .cb{background:var(--ad)}
+.mi{padding:2px 12px}
+.fi{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #33415550}
+.fi:last-child{border:0}
+.fn{font-size:14px;font-weight:600}.fm{font-size:11px;color:var(--mt);margin-top:2px}
+.fr{display:flex;align-items:center;gap:5px}
+.db{background:0;color:var(--dg);border:0;font-size:15px;padding:3px}
+.fb{background:0;color:var(--am);border:0;font-size:15px;padding:3px}
+.em{font-size:12px;color:var(--mt);padding:8px 0;font-style:italic}
+.md{position:fixed;inset:0;background:#000c;display:none;justify-content:center;align-items:flex-end;z-index:50}
+.md.open{display:flex}
+.md>div{background:var(--card);width:100%;max-width:600px;border-radius:18px 18px 0 0;padding:18px 16px 26px;max-height:92vh;overflow-y:auto;border-top:1px solid var(--bd)}
+h2{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+label{display:block;font-size:11px;color:var(--mt);margin:8px 0 3px}
+input,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:9px;padding:9px 10px;font-size:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.btn{width:100%;border:0;border-radius:10px;padding:11px;font-size:14px;font-weight:700;margin-top:12px;cursor:pointer}
+.bp{background:var(--ac);color:#052e16}.ba{background:var(--bl);color:#fff}.bs{background:var(--cl);color:var(--tx);margin-top:8px}
+.pv{width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin-bottom:8px;border:1px solid var(--bd)}
+.nr{display:flex;gap:6px;margin-bottom:8px}.nr button{background:var(--cl);color:var(--tx);border:1px solid var(--bd);border-radius:9px;padding:0 12px;font-weight:700;white-space:nowrap}
+.st{background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:10px;font-size:13px;color:var(--mt);text-align:center;margin:8px 0}
+.di{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px;margin-bottom:8px}
+.dt{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.sr{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:5px 8px;margin-bottom:6px}
+.sc{display:flex;align-items:center;gap:6px}.sc button{width:28px;height:28px;border:0;border-radius:7px;background:var(--cl);color:var(--tx);font-size:17px;font-weight:700}
+.sc input{width:54px;text-align:center;padding:4px;font-weight:700}
+.fv{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;margin-bottom:7px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍽️ Kalori Takip</h1>
+  <div><button class="ib" onclick="openFavs(null)">★ Favoriler</button> <button class="ib" onclick="openSet()">⚙️</button></div>
+</header>
+<div class="ct">
+  <div class="bar"><button onclick="chgDay(-1)">‹</button><input type="date" id="dp" onchange="render()"><button onclick="chgDay(1)">›</button></div>
+  <div class="sum">
+    <div class="kr"><div><span class="kb" id="tk">0</span> <span class="kg">/ <span id="gk">1670</span> kcal</span></div><div class="kg" id="rk">Kalan: 1670</div></div>
+    <div class="pb"><div class="pf" id="pf"></div></div>
+    <div class="ms">
+      <div class="mb"><b style="color:var(--bl)" id="tp">0g</b><span>Protein</span></div>
+      <div class="mb"><b style="color:var(--am)" id="tc">0g</b><span>Karb</span></div>
+      <div class="mb"><b style="color:var(--pk)" id="tf">0g</b><span>Yağ</span></div>
+    </div>
+  </div>
+  <div class="wt"><span>💧 Su: <b style="color:var(--cy)" id="wv">0 ml</b></span><div><button onclick="addW(-250)">-250</button><button class="add" onclick="addW(250)">+250 ml</button></div></div>
+  <div id="mc"></div>
+</div>
+<input type="file" id="pi" accept="image/*" hidden onchange="onPhoto(event)">
+
+<div class="md" id="mMan"><div>
+  <h2><span id="mTit">Elle Ekle</span><button class="db" style="color:var(--mt)" onclick="cm('mMan')">✕</button></h2>
+  <input type="hidden" id="mmId"><input type="hidden" id="eIdx" value="-1">
+  <label>Yiyecek / İçecek (Örn: 1 adet sigara böreği)</label>
+  <input id="mN" placeholder="Örn: 1 adet sigara böreği">
+  <button class="btn ba" onclick="calcAI()">✨ AI ile Kalori & Makro Hesapla</button>
+  <div id="mSt" class="st" style="display:none"></div>
+  <label>Porsiyon / Not</label><input id="mPo" placeholder="1 adet, 1 kase...">
+  <div class="g4">
+    <div><label>Kcal</label><input type="number" id="mK"></div>
+    <div><label>P(g)</label><input type="number" id="mP" step="0.1"></div>
+    <div><label>K(g)</label><input type="number" id="mC" step="0.1"></div>
+    <div><label>Y(g)</label><input type="number" id="mF" step="0.1"></div>
+  </div>
+  <button class="btn bp" id="mBtn" onclick="saveMan()">Öğüne Ekle</button>
+</div></div>
+
+<div class="md" id="mAi"><div>
+  <h2><span id="aTit">Fotoğraf Teyit</span><button class="db" style="color:var(--mt)" onclick="cm('mAi')">✕</button></h2>
+  <img id="aPv" class="pv">
+  <div class="nr"><input id="aNote" placeholder="Not: yağsız, peynirli, 1 adet..."><button onclick="runAI()">🔄 Yenile</button></div>
+  <div id="aSt" class="st">Analiz ediliyor...</div>
+  <div id="aRes"></div>
+  <button class="btn bp" id="aOk" style="display:none" onclick="confAI()">Teyit Et ve Ekle</button>
+</div></div>
+
+<div class="md" id="mFav"><div>
+  <h2><span>★ Favoriler</span><button class="db" style="color:var(--mt)" onclick="cm('mFav')">✕</button></h2>
+  <label>Öğün</label><select id="fSel"></select>
+  <div id="fList" style="margin-top:10px"></div>
+</div></div>
+
+<div class="md" id="mSet"><div>
+  <h2><span>⚙️ Ayarlar</span><button class="db" style="color:var(--mt)" onclick="cm('mSet')">✕</button></h2>
+  <label>Gemini API Anahtarı (Sadece cihazda saklanır)</label><input type="password" id="sKey" placeholder="AQ... veya AIzaSy...">
+  <label>Günlük Kalori Hedefi</label><input type="number" id="sGoal" placeholder="1670">
+  <label>Model</label><select id="sMod"><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Önerilen)</option><option value="gemini-3.5-flash">gemini-3.5-flash</option></select>
+  <button class="btn bp" onclick="saveSet()">Ayarları Kaydet</button>
+  <button class="btn bs" onclick="exp()">JSON Yedekle</button>
+  <button class="btn bs" onclick="document.getElementById('imp').click()">JSON Geri Yükle</button>
+  <input type="file" id="imp" accept=".json" hidden onchange="imp(event)">
+</div></div>
+
+<script>
+const MEALS=[{id:'kahvalti',t:'🍳 Kahvaltı'},{id:'ara1',t:'🍎 Ara Öğün (Sabah)'},{id:'ogle',t:'🥗 Öğle Yemeği'},{id:'ara2',t:'☕ Ara Öğün (İkindi)'},{id:'aksam',t:'🍽️ Akşam Yemeği'},{id:'yatmadan',t:'🌙 Yatmadan Önce'}];
+let curM=null,lastB64=null,aiL=[];
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().split('T')[0]};
+const lD=()=>JSON.parse(localStorage.getItem('kalori_logs_v1')||'{}');
+const sD=d=>localStorage.setItem('kalori_logs_v1',JSON.stringify(d));
+const lF=()=>JSON.parse(localStorage.getItem('kalori_favs_v1')||'[]');
+const sF=f=>localStorage.setItem('kalori_favs_v1',JSON.stringify(f));
+const gS=()=>({k:localStorage.getItem('kalori_api_key')||'',g:parseInt(localStorage.getItem('kalori_goal')||'1670',10),m:localStorage.getItem('kalori_model')||'gemini-3.5-flash-lite'});
+const om=id=>$(id).classList.add('open'),cm=id=>$(id).classList.remove('open');
+
+function chgDay(n){const d=new Date($('dp').value);d.setDate(d.getDate()+n);$('dp').value=d.toISOString().split('T')[0];render()}
+function addW(n){const dk=$('dp').value,d=lD();if(!d[dk])d[dk]={};d[dk]._water=Math.max(0,(+d[dk]._water||0)+n);sD(d);render()}
+
+function render(){
+  const dk=$('dp').value,day=lD()[dk]||{},g=gS().g,w=+day._water||0;
+  $('wv').textContent=w>=1000?(w/1000).toFixed(2)+' L':w+' ml';
+  let tk=0,tp=0,tc=0,tf=0;const box=$('mc');box.innerHTML='';
+  MEALS.forEach(m=>{
+    const items=day[m.id]||[];let mk=0;
+    items.forEach(i=>{mk+=+i.kcal||0;tk+=+i.kcal||0;tp+=+i.p||0;tc+=+i.c||0;tf+=+i.f||0});
+    box.innerHTML+=`<div class="mc"><div class="mh"><div><span class="mti">${m.t}</span><span class="mk">${Math.round(mk)} kcal</span></div>
+    <div class="ma"><button onclick="openFavs('${m.id}')">★</button><button onclick="openMan('${m.id}','${m.t}')">+ Elle</button><button class="cb" onclick="trigPh('${m.id}','${m.t}')">📷 Foto</button></div></div>
+    <div class="mi">${items.length?items.map((it,i)=>`<div class="fi" onclick="openEd('${m.id}',${i})"><div><div class="fn">${it.name}</div><div class="fm">${it.portion?it.portion+' • ':''}P:${Math.round(it.p)} K:${Math.round(it.c)} Y:${Math.round(it.f)}</div></div>
+    <div class="fr" onclick="event.stopPropagation()"><b>${Math.round(it.kcal)}</b><button class="fb" onclick="toFav('${m.id}',${i})">★</button><button class="db" onclick="delIt('${m.id}',${i})">🗑</button></div></div>`).join(''):'<div class="em">Henüz kayıt yok.</div>'}</div></div>`;
+  });
+  $('tk').textContent=Math.round(tk);$('gk').textContent=g;
+  const r=g-Math.round(tk);$('rk').textContent=r>=0?'Kalan: '+r:'Aşım: '+Math.abs(r);
+  $('pf').style.width=Math.min(100,tk/Math.max(1,g)*100)+'%';
+  $('tp').textContent=Math.round(tp)+'g';$('tc').textContent=Math.round(tc)+'g';$('tf').textContent=Math.round(tf)+'g';
+}
+
+function addIt(mid,it){const dk=$('dp').value,d=lD();if(!d[dk])d[dk]={};if(!d[dk][mid])d[dk][mid]=[];d[dk][mid].push(it);sD(d);render()}
+function delIt(mid,i){const dk=$('dp').value,d=lD();d[dk][mid].splice(i,1);sD(d);render()}
+function toFav(mid,i){const it=lD()[$('dp').value][mid][i],f=lF();f.push({...it});sF(f);alert('Favorilere eklendi!')}
+function openFavs(mid){$('fSel').innerHTML=MEALS.map(m=>`<option value="${m.id}" ${m.id==mid?'selected':''}>${m.t}</option>`).join('');rFav();om('mFav')}
+function rFav(){const f=lF();$('fList').innerHTML=f.length?f.map((it,i)=>`<div class="fv"><div><b>${it.name}</b><div class="fm">${Math.round(it.kcal)} kcal • ${it.portion||''}</div></div><div><button class="ib" style="background:var(--ad);border:0" onclick="addIt($('fSel').value,lF()[${i}]);cm('mFav')">Ekle</button> <button class="db" onclick="const x=lF();x.splice(${i},1);sF(x);rFav()">🗑</button></div></div>`).join(''):'<div class="st">Favori yok. Yemeğin yanındaki ★ ile ekleyin.</div>'}
+
+function openMan(mid,t){$('mmId').value=mid;$('eIdx').value='-1';$('mTit').textContent=t+' - Elle Ekle';$('mBtn').textContent='Öğüne Ekle';$('mSt').style.display='none';['mN','mPo','mK','mP','mC','mF'].forEach(i=>$(i).value='');om('mMan')}
+function openEd(mid,i){const it=lD()[$('dp').value][mid][i];$('mmId').value=mid;$('eIdx').value=i;$('mTit').textContent='Düzenle';$('mBtn').textContent='Kaydet';$('mSt').style.display='none';$('mN').value=it.name;$('mPo').value=it.portion||'';$('mK').value=it.kcal;$('mP').value=it.p;$('mC').value=it.c;$('mF').value=it.f;om('mMan')}
+function saveMan(){
+  const n=$('mN').value.trim();if(!n)return alert('Yiyecek adı girin.');
+  const mid=$('mmId').value,ei=+$('eIdx').value,it={name:n,portion:$('mPo').value.trim(),kcal:+$('mK').value||0,p:+$('mP').value||0,c:+$('mC').value||0,f:+$('mF').value||0};
+  if(ei>=0){const d=lD();d[$('dp').value][mid][ei]=it;sD(d);render()}else addIt(mid,it);
+  cm('mMan');
+}
+
+async function calcAI(){
+  const q=$('mN').value.trim();if(!q)return alert('Önce yiyecek adı yazın.');
+  const s=gS();if(!s.k)return alert('Önce Ayarlar bölümünden API anahtarı girin.');
+  const st=$('mSt');st.style.display='block';st.textContent='Hesaplanıyor...';
+  try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${s.m}:generateContent?key=${encodeURIComponent(s.k)}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:`"${q}" için Türk mutfağına uygun kalori ve makro hesapla. Sadece JSON döndür: {"name":"","portion":"","kcal":0,"p":0,"c":0,"f":0}`}]}]})
+    });
+    const j=await res.json();if(!res.ok)throw new Error(j.error?.message||'API hatası');
+    const r=JSON.parse(j.candidates[0].content.parts[0].text.replace(/```json|```/g,'').trim());
+    $('mN').value=r.name||q;$('mPo').value=r.portion||'';$('mK').value=Math.round(r.kcal||0);$('mP').value=(+r.p||0).toFixed(1);$('mC').value=(+r.c||0).toFixed(1);$('mF').value=(+r.f||0).toFixed(1);
+    st.textContent='✓ Dolduruldu.';
+  }catch(e){st.textContent='Hata: '+e.message}
+}
+
+function trigPh(mid,t){if(!gS().k)return alert('Önce Ayarlar bölümünden API anahtarı girin.');curM=mid;$('aTit').textContent=t+' - Teyit';$('aNote').value='';$('pi').value='';$('pi').click()}
+function onPhoto(e){
+  const f=e.target.files[0];if(!f)return;om('mAi');
+  const r=new FileReader();r.onload=ev=>{
+    const img=new Image();img.onload=()=>{
+      const c=document.createElement('canvas');let w=img.width,h=img.height;if(w>1024){h=Math.round(h*1024/w);w=1024}
+      c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+      const u=c.toDataURL('image/jpeg',0.8);$('aPv').src=u;lastB64=u.split(',')[1];runAI();
+    };img.src=ev.target.result;
+  };r.readAsDataURL(f);
+}
+
+async function runAI(){
+  if(!lastB64)return;$('aRes').innerHTML='';$('aOk').style.display='none';$('aSt').style.display='block';$('aSt').textContent='Analiz ediliyor...';
+  try{
+    const s=gS(),n=$('aNote').value.trim();
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${s.m}:generateContent?key=${encodeURIComponent(s.k)}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:`Fotoğraftaki yiyecekleri tanı, 1 birim değerlerini ve adedini (qty) ayrı yaz.${n?' Not: '+n:''} Sadece JSON dizisi döndür: [{"name":"","unit":"adet","qty":1,"unit_kcal":0,"unit_p":0,"unit_c":0,"unit_f":0}]`},{inline_data:{mime_type:'image/jpeg',data:lastB64}}]}]})
+    });
+    const j=await res.json();if(!res.ok)throw new Error(j.error?.message||'API hatası');
+    const p=JSON.parse(j.candidates[0].content.parts[0].text.replace(/```json|```/g,'').trim());
+    aiL=p.map(x=>{const q=+x.qty||1;return{name:x.name||'',unit:x.unit||'adet',qty:q,uk:+(x.unit_kcal??(x.kcal/q))||0,up:+(x.unit_p??(x.p/q))||0,uc:+(x.unit_c??(x.c/q))||0,uf:+(x.unit_f??(x.f/q))||0}});
+    if(!aiL.length){$('aSt').textContent='Yiyecek bulunamadı.';return}
+    $('aSt').style.display='none';rAI();$('aOk').style.display='block';
+  }catch(e){$('aSt').textContent='Hata: '+e.message}
+}
+
+function rAI(){
+  $('aRes').innerHTML=aiL.map((it,i)=>`<div class="di"><div class="dt"><input id="an${i}" value="${it.name}"><button class="db" onclick="aiL.splice(${i},1);rAI()">✕</button></div>
+  <div class="sr"><span>Miktar (${it.unit})</span><div class="sc"><button onclick="stQ(${i},-0.5)">−</button><input type="number" id="aq${i}" value="${it.qty}" step="0.5" min="0.5" oninput="rc(${i})"><button onclick="stQ(${i},0.5)">+</button></div></div>
+  <div class="g4"><div><label>Kcal</label><input id="ak${i}" value="${Math.round(it.uk*it.qty)}"></div><div><label>P</label><input id="ap${i}" value="${(it.up*it.qty).toFixed(1)}"></div><div><label>K</label><input id="ac${i}" value="${(it.uc*it.qty).toFixed(1)}"></div><div><label>Y</label><input id="af${i}" value="${(it.uf*it.qty).toFixed(1)}"></div></div></div>`).join('');
+  if(!aiL.length)$('aOk').style.display='none';
+}
+function stQ(i,d){const el=$('aq'+i);el.value=Math.max(0.5,(+el.value||1)+d);rc(i)}
+function rc(i){const q=+$('aq'+i).value||1,it=aiL[i];it.qty=q;$('ak'+i).value=Math.round(it.uk*q);$('ap'+i).value=(it.up*q).toFixed(1);$('ac'+i).value=(it.uc*q).toFixed(1);$('af'+i).value=(it.uf*q).toFixed(1)}
+function confAI(){aiL.forEach((it,i)=>{const n=$('an'+i).value.trim();if(n)addIt(curM,{name:n,portion:$('aq'+i).value+' '+it.unit,kcal:+$('ak'+i).value||0,p:+$('ap'+i).value||0,c:+$('ac'+i).value||0,f:+$('af'+i).value||0})});cm('mAi')}
+
+function openSet(){const s=gS();$('sKey').value=s.k;$('sGoal').value=s.g;$('sMod').value=s.m;om('mSet')}
+function saveSet(){localStorage.setItem('kalori_api_key',$('sKey').value.trim());localStorage.setItem('kalori_goal',$('sGoal').value.trim()||'1670');localStorage.setItem('kalori_model',$('sMod').value);cm('mSet');render()}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lD())],{type:'application/json'}));a.download='kalori-yedek.json';a.click()}
+function imp(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{sD(JSON.parse(ev.target.result));render();cm('mSet');alert('Yüklendi.')}catch{alert('Geçersiz dosya.')}};r.readAsText(f)}
+
+$('dp').value=today();render();
+</script>
+</body>
+</html>
