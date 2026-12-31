@@ -18,6 +18,7 @@
       --blue: #3b82f6;
       --amber: #f59e0b;
       --pink: #ec4899;
+      --cyan: #06b6d4;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
@@ -34,14 +35,13 @@
       display: flex; justify-content: space-between; align-items: center;
     }
     header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .header-actions { display: flex; gap: 8px; }
     .icon-btn {
       background: var(--card); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 12px; font-size: 14px; cursor: pointer;
+      padding: 8px 11px; font-size: 13px; cursor: pointer; font-weight: 600;
     }
     .container { max-width: 600px; margin: 0 auto; padding: 14px; }
-
-    /* Tarih Çubuğu */
     .date-bar {
       display: flex; justify-content: space-between; align-items: center;
       background: var(--card); border: 1px solid var(--border);
@@ -55,11 +55,9 @@
       background: transparent; color: var(--text);
       border: none; font-size: 15px; font-weight: 600; text-align: center;
     }
-
-    /* Özet Kartı */
     .summary-card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px; margin-bottom: 16px;
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
     }
     .kcal-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
     .kcal-big { font-size: 28px; font-weight: 800; color: var(--accent); }
@@ -75,8 +73,19 @@
     }
     .macro-box .val { font-size: 15px; font-weight: 700; display: block; }
     .macro-box .lbl { font-size: 11px; color: var(--muted); }
-
-    /* Öğün Kartları */
+    .water-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 14px; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .water-info { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+    .water-val { color: var(--cyan); font-weight: 800; }
+    .water-btns { display: flex; gap: 6px; }
+    .water-btns button {
+      background: var(--card-light); color: var(--text); border: none;
+      border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .water-btns button.add { background: rgba(6, 182, 212, 0.2); color: var(--cyan); border: 1px solid rgba(6,182,212,0.4); }
     .meal-card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; margin-bottom: 12px; overflow: hidden;
@@ -86,494 +95,32 @@
       border-bottom: 1px solid rgba(51,65,85,0.5);
     }
     .meal-title { font-size: 15px; font-weight: 700; }
-    .meal-kcal { font-size: 13px; color: var(--accent); font-weight: 600; margin-left: 8px; }
+    .meal-kcal { font-size: 13px; color: var(--accent); font-weight: 600; margin-left: 6px; }
     .meal-actions button {
       background: var(--card-light); color: var(--text); border: none;
-      border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600;
-      margin-left: 6px; cursor: pointer;
+      border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 600;
+      margin-left: 4px; cursor: pointer;
     }
     .meal-actions button.cam-btn { background: var(--accent-dark); }
     .meal-items { padding: 4px 14px; }
     .food-item {
       display: flex; justify-content: space-between; align-items: center;
       padding: 10px 0; border-bottom: 1px solid rgba(51,65,85,0.35);
+      cursor: pointer;
     }
     .food-item:last-child { border-bottom: none; }
     .food-info .name { font-size: 14px; font-weight: 600; }
     .food-info .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .food-right { display: flex; align-items: center; gap: 10px; }
-    .food-kcal { font-size: 14px; font-weight: 700; }
+    .food-right { display: flex; align-items: center; gap: 6px; }
+    .food-kcal { font-size: 14px; font-weight: 700; margin-right: 4px; }
+    .mini-btn {
+      background: transparent; color: var(--muted); border: none;
+      font-size: 16px; cursor: pointer; padding: 4px;
+    }
     .del-btn {
       background: transparent; color: var(--danger); border: none;
       font-size: 16px; cursor: pointer; padding: 4px;
     }
     .empty-msg { font-size: 12px; color: var(--muted); padding: 10px 0; font-style: italic; }
-
-    /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      display: none; justify-content: center; align-items: flex-end; z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--card); width: 100%; max-width: 600px;
-      border-radius: 20px 20px 0 0; padding: 20px 18px 28px;
-      max-height: 90vh; overflow-y: auto; border-top: 1px solid var(--border);
-    }
-    .modal h2 { margin: 0 0 14px; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
-    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
-    input, select, textarea {
-      width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; font-size: 15px;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .primary-btn {
-      width: 100%; background: var(--accent); color: #052e16;
-      border: none; border-radius: 12px; padding: 12px;
-      font-size: 15px; font-weight: 700; margin-top: 16px; cursor: pointer;
-    }
-    .secondary-btn {
-      width: 100%; background: var(--card-light); color: var(--text);
-      border: none; border-radius: 12px; padding: 10px;
-      font-size: 14px; font-weight: 600; margin-top: 8px; cursor: pointer;
-    }
-    .preview-img {
-      width: 100%; max-height: 220px; object-fit: cover;
-      border-radius: 12px; margin-bottom: 10px; border: 1px solid var(--border);
-    }
-    .status-box {
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px; font-size: 13px;
-      color: var(--muted); text-align: center; margin: 10px 0;
-    }
-    .detected-item {
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px; margin-bottom: 10px;
-    }
-    .detected-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
-    .small-hint { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
-  </style>
-</head>
-<body>
-
-<header>
-  <h1>🍽️ Kalori Takip</h1>
-  <button class="icon-btn" onclick="openSettings()">⚙️ Ayarlar</button>
-</header>
-
-<div class="container">
-  <div class="date-bar">
-    <button onclick="changeDay(-1)">‹</button>
-    <input type="date" id="datePicker" onchange="render()" />
-    <button onclick="changeDay(1)">›</button>
-  </div>
-
-  <div class="summary-card">
-    <div class="kcal-row">
-      <div>
-        <span class="kcal-big" id="totalKcal">0</span>
-        <span class="kcal-goal"> / <span id="goalKcalText">1670</span> kcal</span>
-      </div>
-      <div class="kcal-goal" id="remKcal">Kalan: 1670 kcal</div>
-    </div>
-    <div class="progress-bg"><div class="progress-fill" id="kcalProgress"></div></div>
-    <div class="macros">
-      <div class="macro-box"><span class="val" style="color:var(--blue)" id="totalP">0g</span><span class="lbl">Protein</span></div>
-      <div class="macro-box"><span class="val" style="color:var(--amber)" id="totalC">0g</span><span class="lbl">Karbonhidrat</span></div>
-      <div class="macro-box"><span class="val" style="color:var(--pink)" id="totalF">0g</span><span class="lbl">Yağ</span></div>
-    </div>
-  </div>
-
-  <div id="mealsContainer"></div>
-</div>
-
-<input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoSelected(event)" />
-
-<!-- Elle Ekleme Modalı -->
-<div class="modal-backdrop" id="manualModal">
-  <div class="modal">
-    <h2><span id="manualModalTitle">Elle Ekle</span><button class="del-btn" style="color:var(--muted)" onclick="closeModal('manualModal')">✕</button></h2>
-    <input type="hidden" id="manualMealId" />
-    <label>Yiyecek / İçecek Adı</label>
-    <input type="text" id="mName" placeholder="Örn: 2 haşlanmış yumurta" />
-    <label>Porsiyon / Miktar (isteğe bağlı)</label>
-    <input type="text" id="mPortion" placeholder="Örn: 100g, 1 kase, 1 fincan" />
-    <div class="grid-4">
-      <div><label>Kalori</label><input type="number" id="mKcal" placeholder="0" /></div>
-      <div><label>Prot (g)</label><input type="number" id="mP" placeholder="0" step="0.1" /></div>
-      <div><label>Karb (g)</label><input type="number" id="mC" placeholder="0" step="0.1" /></div>
-      <div><label>Yağ (g)</label><input type="number" id="mF" placeholder="0" step="0.1" /></div>
-    </div>
-    <button class="primary-btn" onclick="saveManualItem()">Öğüne Ekle</button>
-  </div>
-</div>
-
-<!-- Fotoğraf Analiz & Teyit Modalı -->
-<div class="modal-backdrop" id="aiModal">
-  <div class="modal">
-    <h2><span id="aiModalTitle">Fotoğraf Analizi & Teyit</span><button class="del-btn" style="color:var(--muted)" onclick="closeModal('aiModal')">✕</button></h2>
-    <img id="aiPreview" class="preview-img" src="" alt="Önizleme" />
-    <div id="aiStatus" class="status-box">Gemini yemeği analiz ediyor...</div>
-    <div id="aiResults"></div>
-    <button class="primary-btn" id="aiConfirmBtn" style="display:none" onclick="confirmAiItems()">Teyit Et ve Öğüne Ekle</button>
-  </div>
-</div>
-
-<!-- Ayarlar Modalı -->
-<div class="modal-backdrop" id="settingsModal">
-  <div class="modal">
-    <h2><span>⚙️ Ayarlar & Yedek</span><button class="del-btn" style="color:var(--muted)" onclick="closeModal('settingsModal')">✕</button></h2>
-    <label>Gemini API Anahtarı (Sadece bu cihazda saklanır)</label>
-    <input type="password" id="apiKeyInput" placeholder="AQ... veya AIzaSy..." />
-    <div class="small-hint">GitHub koduna yazılmaz; yalnızca telefonunun yerel hafızasında (localStorage) tutulur.</div>
-
-    <label>Günlük Kalori Hedefi (kcal)</label>
-    <input type="number" id="goalInput" placeholder="1670" />
-
-    <label>Kullanılacak Model</label>
-    <select id="modelInput">
-      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Önerilen, hızlı)</option>
-      <option value="gemini-3.5-flash">gemini-3.5-flash</option>
-    </select>
-
-    <button class="primary-btn" onclick="saveSettings()">Ayarları Kaydet</button>
-    <button class="secondary-btn" onclick="exportBackup()">Verileri JSON Olarak Yedekle</button>
-    <button class="secondary-btn" onclick="document.getElementById('importFile').click()">JSON Yedek Geri Yükle</button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
-  </div>
-</div>
-
-<script>
-  const MEALS = [
-    { id: 'kahvalti', title: '🍳 Kahvaltı' },
-    { id: 'ara1', title: '🍎 Ara Öğün (Sabah)' },
-    { id: 'ogle', title: '🥗 Öğle Yemeği' },
-    { id: 'ara2', title: '☕ Ara Öğün (İkindi)' },
-    { id: 'aksam', title: '🍽️ Akşam Yemeği' },
-    { id: 'yatmadan', title: '🌙 Yatmadan Önce' }
-  ];
-
-  let activeMealId = null;
-  let aiDetectedList = [];
-
-  function getTodayStr() {
-    const d = new Date();
-    const tzOffset = d.getTimezoneOffset() * 60000;
-    return new Date(d - tzOffset).toISOString().split('T')[0];
-  }
-
-  function loadData() {
-    return JSON.parse(localStorage.getItem('kalori_logs_v1') || '{}');
-  }
-  function saveData(data) {
-    localStorage.setItem('kalori_logs_v1', JSON.stringify(data));
-  }
-  function getSettings() {
-    return {
-      apiKey: localStorage.getItem('kalori_api_key') || '',
-      goal: parseInt(localStorage.getItem('kalori_goal') || '1670', 10),
-      model: localStorage.getItem('kalori_model') || 'gemini-3.5-flash-lite'
-    };
-  }
-
-  function changeDay(delta) {
-    const picker = document.getElementById('datePicker');
-    const d = new Date(picker.value);
-    d.setDate(d.getDate() + delta);
-    picker.value = d.toISOString().split('T')[0];
-    render();
-  }
-
-  function render() {
-    const dateKey = document.getElementById('datePicker').value;
-    const data = loadData();
-    const dayLog = data[dateKey] || {};
-    const { goal } = getSettings();
-
-    let tKcal = 0, tP = 0, tC = 0, tF = 0;
-    const container = document.getElementById('mealsContainer');
-    container.innerHTML = '';
-
-    MEALS.forEach(meal => {
-      const items = dayLog[meal.id] || [];
-      let mKcal = 0;
-      items.forEach(it => {
-        mKcal += Number(it.kcal || 0);
-        tKcal += Number(it.kcal || 0);
-        tP += Number(it.p || 0);
-        tC += Number(it.c || 0);
-        tF += Number(it.f || 0);
-      });
-
-      const card = document.createElement('div');
-      card.className = 'meal-card';
-      card.innerHTML = `
-        <div class="meal-header">
-          <div>
-            <span class="meal-title">${meal.title}</span>
-            <span class="meal-kcal">${Math.round(mKcal)} kcal</span>
-          </div>
-          <div class="meal-actions">
-            <button onclick="openManual('${meal.id}', '${meal.title}')">+ Elle</button>
-            <button class="cam-btn" onclick="triggerPhoto('${meal.id}', '${meal.title}')">📷 Foto</button>
-          </div>
-        </div>
-        <div class="meal-items">
-          ${items.length === 0 ? `<div class="empty-msg">Henüz kayıt yok.</div>` : items.map((it, idx) => `
-            <div class="food-item">
-              <div class="food-info">
-                <div class="name">${it.name}</div>
-                <div class="meta">${it.portion ? it.portion + ' • ' : ''}P:${Math.round(it.p)}g  K:${Math.round(it.c)}g  Y:${Math.round(it.f)}g</div>
-              </div>
-              <div class="food-right">
-                <span class="food-kcal">${Math.round(it.kcal)}</span>
-                <button class="del-btn" onclick="deleteItem('${meal.id}', ${idx})">🗑</button>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-      container.appendChild(card);
-    });
-
-    document.getElementById('totalKcal').textContent = Math.round(tKcal);
-    document.getElementById('goalKcalText').textContent = goal;
-    const rem = goal - Math.round(tKcal);
-    document.getElementById('remKcal').textContent = rem >= 0 ? `Kalan: ${rem} kcal` : `Aşım: ${Math.abs(rem)} kcal`;
-    const pct = Math.min(100, Math.round((tKcal / Math.max(1, goal)) * 100));
-    document.getElementById('kcalProgress').style.width = pct + '%';
-    document.getElementById('totalP').textContent = Math.round(tP) + 'g';
-    document.getElementById('totalC').textContent = Math.round(tC) + 'g';
-    document.getElementById('totalF').textContent = Math.round(tF) + 'g';
-  }
-
-  function addItemToDay(mealId, item) {
-    const dateKey = document.getElementById('datePicker').value;
-    const data = loadData();
-    if (!data[dateKey]) data[dateKey] = {};
-    if (!data[dateKey][mealId]) data[dateKey][mealId] = [];
-    data[dateKey][mealId].push(item);
-    saveData(data);
-    render();
-  }
-
-  function deleteItem(mealId, idx) {
-    const dateKey = document.getElementById('datePicker').value;
-    const data = loadData();
-    if (data[dateKey] && data[dateKey][mealId]) {
-      data[dateKey][mealId].splice(idx, 1);
-      saveData(data);
-      render();
-    }
-  }
-
-  function openManual(mealId, title) {
-    document.getElementById('manualMealId').value = mealId;
-    document.getElementById('manualModalTitle').textContent = `${title} - Elle Ekle`;
-    ['mName','mPortion','mKcal','mP','mC','mF'].forEach(id => document.getElementById(id).value = '');
-    openModal('manualModal');
-  }
-
-  function saveManualItem() {
-    const mealId = document.getElementById('manualMealId').value;
-    const name = document.getElementById('mName').value.trim();
-    if (!name) return alert('Lütfen yiyecek adı girin.');
-    addItemToDay(mealId, {
-      name,
-      portion: document.getElementById('mPortion').value.trim(),
-      kcal: parseFloat(document.getElementById('mKcal').value) || 0,
-      p: parseFloat(document.getElementById('mP').value) || 0,
-      c: parseFloat(document.getElementById('mC').value) || 0,
-      f: parseFloat(document.getElementById('mF').value) || 0
-    });
-    closeModal('manualModal');
-  }
-
-  function triggerPhoto(mealId, title) {
-    const { apiKey } = getSettings();
-    if (!apiKey) {
-      alert('Fotoğraf analizi için önce sağ üstteki Ayarlar bölümünden Gemini API anahtarını girin.');
-      openSettings();
-      return;
-    }
-    activeMealId = mealId;
-    document.getElementById('aiModalTitle').textContent = `${title} - Fotoğraf Teyit`;
-    const input = document.getElementById('photoInput');
-    input.value = '';
-    input.click();
-  }
-
-  function resizeImageToBase64(file, maxWidth = 1024) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = e => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          let w = img.width, h = img.height;
-          if (w > maxWidth) { h = Math.round(h * (maxWidth / w)); w = maxWidth; }
-          canvas.width = w; canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-          resolve({ dataUrl, base64: dataUrl.split(',')[1] });
-        };
-        img.onerror = reject;
-        img.src = e.target.result;
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
-
-  async function handlePhotoSelected(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    document.getElementById('aiResults').innerHTML = '';
-    document.getElementById('aiConfirmBtn').style.display = 'none';
-    document.getElementById('aiStatus').style.display = 'block';
-    document.getElementById('aiStatus').textContent = 'Görsel hazırlanıyor ve Gemini analiz ediyor...';
-    openModal('aiModal');
-
-    try {
-      const { dataUrl, base64 } = await resizeImageToBase64(file);
-      document.getElementById('aiPreview').src = dataUrl;
-
-      const { apiKey, model } = getSettings();
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-      const prompt = `Bu fotoğraftaki tüm yiyecek ve içecekleri Türk mutfağına uygun şekilde tanı ve porsiyon tahmini yap.
-Sadece aşağıdaki JSON dizisi formatında yanıt ver, başka hiçbir açıklama veya markdown ekleme:
-[{"name":"Yiyecek adı","portion":"tahmini porsiyon","kcal":123,"p":10,"c":15,"f":5}]`;
-
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: 'image/jpeg', data: base64 } }
-            ]
-          }]
-        })
-      });
-
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error?.message || 'API hatası');
-
-      let text = json.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-      text = text.replace(/```json/g, '').replace(/```/g, '').trim();
-      aiDetectedList = JSON.parse(text);
-
-      if (!Array.isArray(aiDetectedList) || aiDetectedList.length === 0) {
-        document.getElementById('aiStatus').textContent = 'Fotoğrafta yiyecek tespit edilemedi. Elle ekleyebilirsiniz.';
-        return;
-      }
-
-      document.getElementById('aiStatus').style.display = 'none';
-      renderAiResults();
-      document.getElementById('aiConfirmBtn').style.display = 'block';
-
-    } catch (err) {
-      document.getElementById('aiStatus').textContent = 'Hata: ' + err.message;
-    }
-  }
-
-  function renderAiResults() {
-    const box = document.getElementById('aiResults');
-    box.innerHTML = `<div class="small-hint" style="margin-bottom:8px;">Değerleri kontrol edip gerekirse düzenleyin ve onaylayın:</div>`;
-    aiDetectedList.forEach((item, i) => {
-      const div = document.createElement('div');
-      div.className = 'detected-item';
-      div.innerHTML = `
-        <div class="detected-top">
-          <input type="text" id="ai_name_${i}" value="${item.name || ''}" style="font-weight:600;" />
-          <button class="del-btn" onclick="removeAiRow(${i})">✕</button>
-        </div>
-        <input type="text" id="ai_portion_${i}" value="${item.portion || ''}" placeholder="Porsiyon" style="margin-bottom:6px;font-size:13px;" />
-        <div class="grid-4">
-          <div><label>Kcal</label><input type="number" id="ai_kcal_${i}" value="${item.kcal || 0}" /></div>
-          <div><label>P(g)</label><input type="number" id="ai_p_${i}" value="${item.p || 0}" step="0.1" /></div>
-          <div><label>K(g)</label><input type="number" id="ai_c_${i}" value="${item.c || 0}" step="0.1" /></div>
-          <div><label>Y(g)</label><input type="number" id="ai_f_${i}" value="${item.f || 0}" step="0.1" /></div>
-        </div>
-      `;
-      box.appendChild(div);
-    });
-  }
-
-  function removeAiRow(i) {
-    aiDetectedList.splice(i, 1);
-    renderAiResults();
-    if (aiDetectedList.length === 0) document.getElementById('aiConfirmBtn').style.display = 'none';
-  }
-
-  function confirmAiItems() {
-    aiDetectedList.forEach((_, i) => {
-      const name = document.getElementById(`ai_name_${i}`)?.value.trim();
-      if (!name) return;
-      addItemToDay(activeMealId, {
-        name,
-        portion: document.getElementById(`ai_portion_${i}`).value.trim(),
-        kcal: parseFloat(document.getElementById(`ai_kcal_${i}`).value) || 0,
-        p: parseFloat(document.getElementById(`ai_p_${i}`).value) || 0,
-        c: parseFloat(document.getElementById(`ai_c_${i}`).value) || 0,
-        f: parseFloat(document.getElementById(`ai_f_${i}`).value) || 0
-      });
-    });
-    closeModal('aiModal');
-  }
-
-  function openSettings() {
-    const s = getSettings();
-    document.getElementById('apiKeyInput').value = s.apiKey;
-    document.getElementById('goalInput').value = s.goal;
-    document.getElementById('modelInput').value = s.model;
-    openModal('settingsModal');
-  }
-
-  function saveSettings() {
-    localStorage.setItem('kalori_api_key', document.getElementById('apiKeyInput').value.trim());
-    localStorage.setItem('kalori_goal', document.getElementById('goalInput').value.trim() || '1670');
-    localStorage.setItem('kalori_model', document.getElementById('modelInput').value);
-    closeModal('settingsModal');
-    render();
-  }
-
-  function exportBackup() {
-    const blob = new Blob([JSON.stringify(loadData(), null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `kalori-yedek-${getTodayStr()}.json`;
-    a.click();
-  }
-
-  function importBackup(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      try {
-        const parsed = JSON.parse(e.target.result);
-        saveData(parsed);
-        render();
-        alert('Yedek başarıyla geri yüklendi.');
-        closeModal('settingsModal');
-      } catch {
-        alert('Geçersiz JSON dosyası.');
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  function openModal(id) { document.getElementById(id).classList.add('open'); }
-  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-  document.getElementById('datePicker').value = getTodayStr();
-  render();
-</script>
-</body>
-</html>
+      
